@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Stationary POS - MKOLOKOTI MFUMO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 25% 40%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 75% 60%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* LOGIN SECTION */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .animated-border-container {
+            position: relative;
+            background: transparent;
+            border-radius: 32px;
+            animation: fadeInScale 0.5s ease;
+        }
+
+        .animated-border-container::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, 
+                #a855f7, #7c3aed, #8b5cf6, #c084fc, 
+                #a855f7, #7c3aed, #6d28d9, #a855f7);
+            background-size: 400% 400%;
+            border-radius: 35px;
+            z-index: -2;
+            animation: rotateBorder 3s linear infinite;
+        }
+
+        .animated-border-container::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            background: linear-gradient(45deg, 
+                #a855f7, #7c3aed, #8b5cf6, #c084fc, 
+                #a855f7, #7c3aed, #6d28d9, #a855f7);
+            background-size: 400% 400%;
+            border-radius: 38px;
+            z-index: -3;
+            animation: rotateBorder 3s linear infinite reverse;
+            filter: blur(12px);
+            opacity: 0.5;
+        }
+
+        @keyframes rotateBorder {
+            0% { background-position: 0% 0%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .login-card {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .login-card .logo-icon {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            animation: pulseIcon 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .login-card h2 {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card p {
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .mkolokoti-text {
+            background: linear-gradient(135deg, #a855f7, #7c3aed, #c084fc, #6d28d9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 0px rgba(168, 85, 247, 0); }
+            50% { text-shadow: 0 0 10px rgba(168, 85, 247, 0.5); }
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 10px 0;
+            border: 2px solid rgba(168, 85, 247, 0.2);
+            border-radius: 60px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .login-card input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .login-card input::placeholder {
+            color: #94a3b8;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .login-card button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .login-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .info-text {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* MAIN APP */
+        .main-app {
+            display: none;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .top-bar button {
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #a855f7;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .top-bar button:hover {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+            flex-wrap: wrap;
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            border-color: transparent;
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: #a855f7;
+            transform: translateY(-2px);
+        }
+
+        /* Panels */
+        .panel {
+            display: none;
+            padding: 1.5rem;
+            background: rgba(15, 23, 42, 0.7);
+            min-height: calc(100vh - 120px);
+        }
+
+        .panel.active-panel {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel h2 {
+            color: #a855f7;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Cards */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: #a855f7;
+        }
+
+        .stat-card h3 {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .form-card, .cart-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .form-card h3, .cart-card h3 {
+            color: #a855f7;
+            margin-bottom: 1rem;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.95rem;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        button {
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            margin-right: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+            color: white;
+        }
+
+        th {
+            color: #a855f7;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .total-row {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 10px;
+            color: #a855f7;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Modal for Edit Product */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h3 {
+            color: #a855f7;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .modal-content input {
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+
+        .close-modal {
+            background: #ef4444;
+        }
+
+        /* Settings Panel */
+        .profile-info {
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .profile-info p {
+            margin: 10px 0;
+            color: white;
+        }
+
+        .profile-info strong {
+            color: #a855f7;
+        }
+
+        .settings-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-group label {
+            display: block;
+            color: #a855f7;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 700px) {
+            .nav-tabs { padding: 0.5rem; }
+            .tab-btn { padding: 6px 12px; font-size: 12px; }
+            .panel { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SECTION -->
+<div id="loginOverlay" class="login-overlay">
+    <div class="animated-border-container">
+        <div class="login-card">
+            <div class="logo-icon">
+                <i class="fas fa-chalkboard-user"></i>
+            </div>
+            <h2>Smart Stationary POS</h2>
+            <p class="mkolokoti-text">🔥 MKOLOKOTI MFUMO 🔥</p>
+            
+            <input type="text" id="loginUsername" placeholder="👤 Username" autocomplete="off">
+            <input type="password" id="loginPassword" placeholder="🔒 Password">
+            
+            <button id="doLoginBtn">
+                <i class="fas fa-arrow-right-to-bracket"></i> Ingia kwenye Mfumo
+            </button>
+            
+            <div id="loginError" class="error-msg"></div>
+            
+            <div class="info-text">
+                <i class="fas fa-info-circle"></i> default: admin / admin123
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="main-app">
+    <div class="top-bar">
+        <div class="logo">📘 Smart Stationary POS Pro | MKOLOKOTI MFUMO</div>
+        <div>
+            <button id="themeToggle">🌓 Theme</button>
+            <button id="logoutBtn">🚪 Ondoka</button>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="tab-btn" data-tab="pos">🧾 Mauzo</button>
+        <button class="tab-btn" data-tab="expenses">💰 Matumizi</button>
+        <button class="tab-btn" data-tab="reports">📁 Ripoti</button>
+        <button class="tab-btn" data-tab="products">📦 Bidhaa</button>
+        <button class="tab-btn" data-tab="customers">👥 Wateja</button>
+        <button class="tab-btn" data-tab="settings">⚙️ Mipangilio</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardPanel" class="panel active-panel">
+        <h2><i class="fas fa-chart-line"></i> Muhtasari wa Biashara</h2>
+        <div class="dashboard-stats" id="dashboardStats">Inapakia...</div>
+        <div class="form-card">
+            <h3><i class="fas fa-clock"></i> Mauzo ya Hivi Karibuni</h3>
+            <table id="recentSalesTable">
+                <thead><tr><th>Tarehe</th><th>Jumla</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- POS -->
+    <div id="posPanel" class="panel">
+        <h2><i class="fas fa-cash-register"></i> Kuchukua Mauzo</h2>
+        <div class="grid-2col">
+            <div class="form-card">
+                <h3>➕ Ongeza bidhaa</h3>
+                <select id="productSelect" style="width:100%; margin-bottom:10px;"></select>
+                <input type="number" id="productQty" placeholder="Kiasi" value="1">
+                <button id="addToCartBtn" class="btn-primary" style="width:100%">➕ Ongeza kwenye bili</button>
+                <hr style="margin:15px 0; border-color:rgba(168,85,247,0.2);">
+                <h4>🏷️ Bidhaa mpya haraka:</h4>
+                <input type="text" id="customProductName" placeholder="Jina la bidhaa">
+                <input type="number" id="customProductPrice" placeholder="Bei (TSh)">
+                <button id="quickAddProductBtn" class="btn-warning" style="width:100%">➕ Ongeza & ingiza</button>
+            </div>
+            <div class="cart-card">
+                <h3>🛒 Bili ya sasa</h3>
+                <div id="cartItemsList"></div>
+                <div class="total-row" id="cartTotal">Jumla: TSh 0</div>
+                <div style="margin:10px 0">
+                    <label><i class="fas fa-percent"></i> Punguzo (%):</label>
+                    <input type="number" id="discountPercent" value="0" min="0" max="100" style="width:80px; display:inline-block; margin-left:8px;">
+                </div>
+                <button id="completeSaleBtn" class="btn-success" style="width:100%">✅ Maliza Mauzo</button>
+                <button id="clearCartBtn" class="btn-danger" style="width:100%; margin-top:8px;">🗑 Futa Bili</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div id="expensesPanel" class="panel">
+        <h2><i class="fas fa-coins"></i> Rekodi Matumizi</h2>
+        <div class="form-card">
+            <div class="grid-2col">
+                <input type="text" id="expenseDesc" placeholder="Maelezo (kodi, umeme...)">
+                <input type="number" id="expenseAmount" placeholder="Kiasi (TSh)">
+                <input type="date" id="expenseDate">
+                <button id="addExpenseBtn" class="btn-primary">➕ Ongeza Matumizi</button>
+            </div>
+        </div>
+        <div class="form-card">
+            <h3>📋 Orodha ya matumizi</h3>
+            <table id="expensesTable">
+                <thead><tr><th>Tarehe</th><th>Maelezo</th><th>Kiasi</th><th>Kitendo</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="reportsPanel" class="panel">
+        <h2><i class="fas fa-print"></i> Ripoti na Uchapishaji</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1rem;">
+            <button id="exportSalesExcelBtn" class="btn-primary">📎 Excel - Mauzo</button>
+            <button id="exportSalesPDFBtn" class="btn-primary">📄 PDF - Mauzo</button>
+            <button id="exportExpensesExcelBtn" class="btn-warning">📎 Excel - Matumizi</button>
+            <button id="exportExpensesPDFBtn" class="btn-warning">📄 PDF - Matumizi</button>
+            <button id="backupDataBtn" class="btn-success">💾 Backup</button>
+            <button id="restoreDataBtn" class="btn-info">📂 Restore</button>
+            <input type="file" id="restoreFile" style="display:none;">
+        </div>
+        <div class="form-card">
+            <h3>📜 Historia Kamili ya Mauzo</h3>
+            <table id="allSalesTable">
+                <thead><tr><th>ID</th><th>Tarehe</th><th>Jumla</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PRODUCTS - WITH EDIT BUTTON -->
+    <div id="productsPanel" class="panel">
+        <h2><i class="fas fa-box"></i> Orodha ya Bidhaa</h2>
+        <div class="form-card">
+            <div class="grid-2col">
+                <input type="text" id="newProductName" placeholder="Jina la bidhaa">
+                <input type="number" id="newProductPrice" placeholder="Bei (TSh)">
+                <input type="number" id="newProductStock" placeholder="Stock (idadi)">
+                <button id="addProductBtn" class="btn-primary">➕ Ongeza Bidhaa</button>
+            </div>
+        </div>
+        <div class="form-card">
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>Bidhaa</th>
+                        <th>Bei (TSh)</th>
+                        <th>Stock</th>
+                        <th>Vitendo</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- EDIT PRODUCT MODAL -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> Hariri Bidhaa</h3>
+            <input type="hidden" id="editProductId">
+            <input type="text" id="editProductName" placeholder="Jina la bidhaa">
+            <input type="number" id="editProductPrice" placeholder="Bei (TSh)">
+            <input type="number" id="editProductStock" placeholder="Stock (idadi)">
+            <div class="modal-buttons">
+                <button id="saveEditBtn" class="btn-success"><i class="fas fa-save"></i> Hifadhi</button>
+                <button id="closeModalBtn" class="close-modal"><i class="fas fa-times"></i> Ghairi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="customersPanel" class="panel">
+        <h2><i class="fas fa-users"></i> Usimamizi wa Wateja</h2>
+        <div class="form-card">
+            <div class="grid-2col">
+                <input type="text" id="customerName" placeholder="Jina la mteja">
+                <input type="text" id="customerPhone" placeholder="Namba ya simu">
+                <button id="addCustomerBtn" class="btn-primary">➕ Ongeza Mteja</button>
+            </div>
+        </div>
+        <div class="form-card">
+            <table id="customersTable">
+                <thead><tr><th>Jina</th><th>Simu</th><th>Jumla ya Mauzo</th><th>Kitendo</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settingsPanel" class="panel">
+        <h2><i class="fas fa-sliders-h"></i> Mipangilio ya Mfumo</h2>
+        
+        <div class="profile-info">
+            <h3 style="color:#a855f7; margin-bottom:1rem;"><i class="fas fa-user-shield"></i> Taarifa za Admin</h3>
+            <p><strong>👤 Jina la Kutumia (Username):</strong> <span id="currentUsername">admin</span></p>
+            <p><strong>🔒 Neno la Siri (Password):</strong> ••••••••</p>
+            <p><strong>📅 Tarehe ya Kuingia:</strong> <span id="loginDate">-</span></p>
+        </div>
+
+        <div class="form-card">
+            <h3><i class="fas fa-user-edit"></i> Badilisha Jina la Kutumia (Username)</h3>
+            <div class="settings-group">
+                <label>Jina jipya la kutumia:</label>
+                <input type="text" id="newUsername" placeholder="Weka username mpya">
+                <label>Thibitisha kwa password yako:</label>
+                <input type="password" id="confirmPasswordForUsername" placeholder="Weka password yako ya sasa">
+                <button id="changeUsernameBtn" class="btn-warning" style="margin-top:10px;"><i class="fas fa-save"></i> Badilisha Username</button>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3><i class="fas fa-key"></i> Badilisha Neno la Siri (Password)</h3>
+            <div class="settings-group">
+                <label>Neno la siri la sasa:</label>
+                <input type="password" id="currentPassword" placeholder="Weka password yako ya sasa">
+                <label>Neno la siri jipya:</label>
+                <input type="password" id="newPassword" placeholder="Weka password mpya">
+                <label>Rudia neno la siri jipya:</label>
+                <input type="password" id="confirmNewPassword" placeholder="Rudia password mpya">
+                <button id="changePasswordBtn" class="btn-warning" style="margin-top:10px;"><i class="fas fa-save"></i> Badilisha Password</button>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3><i class="fas fa-shield-alt"></i> Usalama</h3>
+            <p style="color:#94a3b8; font-size:0.9rem;">
+                <i class="fas fa-info-circle"></i> Kumbuka: Baada ya kubadilisha username au password, 
+                utahitaji kuingia tena kwa kutumia taarifa mpya.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== DATA STORAGE ====================
+    let products = [];
+    let sales = [];
+    let expenses = [];
+    let customers = [];
+    let currentCart = [];
+    
+    // Admin credentials
+    let adminUsername = 'admin';
+    let adminPassword = 'admin123';
+
+    // Current product being edited
+    let currentEditId = null;
+
+    function loadAdminCredentials() {
+        const storedUsername = localStorage.getItem('admin_username');
+        const storedPassword = localStorage.getItem('admin_password');
+        if (storedUsername) adminUsername = storedUsername;
+        if (storedPassword) adminPassword = storedPassword;
+        
+        const currentUsernameSpan = document.getElementById('currentUsername');
+        if (currentUsernameSpan) currentUsernameSpan.textContent = adminUsername;
+        
+        const loginDateSpan = document.getElementById('loginDate');
+        if (loginDateSpan) loginDateSpan.textContent = new Date().toLocaleString();
+    }
+
+    function saveAdminCredentials() {
+        localStorage.setItem('admin_username', adminUsername);
+        localStorage.setItem('admin_password', adminPassword);
+    }
+
+    // Edit product function
+    function openEditModal(productId) {
+        const product = products.find(p => p.id === productId);
+        if (product) {
+            currentEditId = productId;
+            document.getElementById('editProductId').value = product.id;
+            document.getElementById('editProductName').value = product.name;
+            document.getElementById('editProductPrice').value = product.price;
+            document.getElementById('editProductStock').value = product.stock || 0;
+            document.getElementById('editModal').classList.add('active');
+        }
+    }
+
+    function saveEditedProduct() {
+        const id = parseInt(document.getElementById('editProductId').value);
+        const newName = document.getElementById('editProductName').value.trim();
+        const newPrice = parseFloat(document.getElementById('editProductPrice').value);
+        const newStock = parseInt(document.getElementById('editProductStock').value) || 0;
+        
+        if (!newName) {
+            showToast('Tafadhali weka jina la bidhaa', 'error');
+            return;
+        }
+        if (isNaN(newPrice) || newPrice <= 0) {
+            showToast('Tafadhali weka bei sahihi', 'error');
+            return;
+        }
+        
+        const productIndex = products.findIndex(p => p.id === id);
+        if (productIndex !== -1) {
+            products[productIndex] = {
+                ...products[productIndex],
+                name: newName,
+                price: newPrice,
+                stock: newStock
+            };
+            saveProducts();
+            refreshAll();
+            closeModal();
+            showToast('Bidhaa imeharririwa kikamilifu!', 'success');
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').classList.remove('active');
+        currentEditId = null;
+        document.getElementById('editProductId').value = '';
+        document.getElementById('editProductName').value = '';
+        document.getElementById('editProductPrice').value = '';
+        document.getElementById('editProductStock').value = '';
+    }
+
+    function changeUsername(newUsername, currentPassword) {
+        if (currentPassword !== adminPassword) {
+            showToast('Password yako ya sasa si sahihi!', 'error');
+            return false;
+        }
+        if (!newUsername || newUsername.trim() === '') {
+            showToast('Tafadhali weka username mpya', 'error');
+            return false;
+        }
+        if (newUsername.length < 3) {
+            showToast('Username lazima iwe na herufi 3 au zaidi', 'error');
+            return false;
+        }
+        
+        adminUsername = newUsername.trim();
+        saveAdminCredentials();
+        showToast(`Username imebadilishwa kuwa: ${adminUsername}. Tafadhali ingia tena.`, 'success');
+        
+        document.getElementById('currentUsername').textContent = adminUsername;
+        
+        setTimeout(() => {
+            showToast('Tafadhali ingia tena kwa kutumia username mpya', 'warning');
+            setTimeout(() => {
+                document.getElementById('logoutBtn').click();
+            }, 1500);
+        }, 2000);
+        
+        return true;
+    }
+
+    function changePassword(currentPass, newPass, confirmPass) {
+        if (currentPass !== adminPassword) {
+            showToast('Neno la siri la sasa si sahihi!', 'error');
+            return false;
+        }
+        if (!newPass || newPass.trim() === '') {
+            showToast('Tafadhali weka neno la siri jipya', 'error');
+            return false;
+        }
+        if (newPass.length < 4) {
+            showToast('Neno la siri lazima liwe na herufi 4 au zaidi', 'error');
+            return false;
+        }
+        if (newPass !== confirmPass) {
+            showToast('Neno la siri jipya na rudio hazifanani!', 'error');
+            return false;
+        }
+        if (newPass === currentPass) {
+            showToast('Neno la siri jipya halitakiwi kuwa sawa na la zamani', 'error');
+            return false;
+        }
+        
+        adminPassword = newPass;
+        saveAdminCredentials();
+        showToast('Neno la siri limebadilishwa kikamilifu! Tafadhali ingia tena.', 'success');
+        
+        setTimeout(() => {
+            showToast('Tafadhali ingia tena kwa kutumia password mpya', 'warning');
+            setTimeout(() => {
+                document.getElementById('logoutBtn').click();
+            }, 1500);
+        }, 2000);
+        
+        return true;
+    }
+
+    function loadData() {
+        const storedProducts = localStorage.getItem('stationary_products');
+        if (storedProducts) {
+            products = JSON.parse(storedProducts);
+        } else {
+            products = [
+                { id: 1, name: "Kalamu ya Mpira", price: 1200, stock: 100 },
+                { id: 2, name: "Daftari 200 kurasa", price: 3500, stock: 50 },
+                { id: 3, name: "Rangi za Kuchora", price: 7800, stock: 30 },
+                { id: 4, name: "Rimu A4 (500)", price: 12000, stock: 40 },
+                { id: 5, name: "Rula + Kifutio", price: 1800, stock: 80 },
+                { id: 6, name: "Stapla na Pini", price: 9500, stock: 25 }
+            ];
+            saveProducts();
+        }
+
+        const storedSales = localStorage.getItem('stationary_sales');
+        sales = storedSales ? JSON.parse(storedSales) : [];
+
+        const storedExpenses = localStorage.getItem('stationary_expenses');
+        expenses = storedExpenses ? JSON.parse(storedExpenses) : [];
+
+        const storedCustomers = localStorage.getItem('stationary_customers');
+        if (storedCustomers) {
+            customers = JSON.parse(storedCustomers);
+        } else {
+            customers = [{ id: 1, name: "Mteja wa Kawaida", phone: "", totalPurchases: 0 }];
+            saveCustomers();
+        }
+        
+        loadAdminCredentials();
+    }
+
+    function saveProducts() { localStorage.setItem('stationary_products', JSON.stringify(products)); }
+    function saveSales() { localStorage.setItem('stationary_sales', JSON.stringify(sales)); }
+    function saveExpenses() { localStorage.setItem('stationary_expenses', JSON.stringify(expenses)); }
+    function saveCustomers() { localStorage.setItem('stationary_customers', JSON.stringify(customers)); }
+
+    function showToast(msg, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${msg}`;
+        if (type === 'error') toast.style.background = "linear-gradient(135deg, #ef4444, #dc2626)";
+        if (type === 'warning') toast.style.background = "linear-gradient(135deg, #f59e0b, #d97706)";
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    function getTodayStr() { return new Date().toISOString().slice(0, 10); }
+
+    function updateProductSelect() {
+        const select = document.getElementById('productSelect');
+        if (select) {
+            select.innerHTML = '';
+            products.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = `${p.name} - TSh ${p.price.toLocaleString()} (Stock: ${p.stock})`;
+                select.appendChild(option);
+            });
+        }
+    }
+
+    function renderProducts() {
+        const tbody = document.querySelector('#productsTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            products.forEach(p => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${p.name}</td>
+                    <td>TSh ${p.price.toLocaleString()}</td>
+                    <td>${p.stock || 0}</td>
+                    <td>
+                        <button class="edit-product" data-id="${p.id}" style="background:#f59e0b; padding:5px 12px; border-radius:20px; margin-right:5px;"><i class="fas fa-edit"></i> Hariri</button>
+                        <button class="delete-product" data-id="${p.id}" style="background:#ef4444; padding:5px 12px; border-radius:20px;"><i class="fas fa-trash"></i> Futa</button>
+                    </td>
+                `;
+            });
+        }
+        
+        // Edit product event listeners
+        document.querySelectorAll('.edit-product').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                openEditModal(id);
+            };
+        });
+        
+        // Delete product event listeners
+        document.querySelectorAll('.delete-product').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                if (confirm('Futa bidhaa hii?')) {
+                    products = products.filter(p => p.id !== id);
+                    saveProducts();
+                    refreshAll();
+                    showToast('Bidhaa imefutwa');
+                }
+            };
+        });
+    }
+
+    function renderExpenses() {
+        const tbody = document.querySelector('#expensesTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            [...expenses].reverse().forEach(e => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${e.date}</td>
+                    <td>${e.description}</td>
+                    <td>TSh ${e.amount.toLocaleString()}</td>
+                    <td><button class="delete-expense" data-id="${e.id}" style="background:#ef4444; padding:5px 12px; border-radius:20px;">Futa</button></td>
+                `;
+            });
+        }
+        document.querySelectorAll('.delete-expense').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                if (confirm('Futa matumizi?')) {
+                    expenses = expenses.filter(e => e.id !== id);
+                    saveExpenses();
+                    refreshAll();
+                }
+            };
+        });
+    }
+
+    function renderCustomers() {
+        const tbody = document.querySelector('#customersTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            customers.forEach(c => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${c.name}</td>
+                    <td>${c.phone || '-'}</td>
+                    <td>TSh ${(c.totalPurchases || 0).toLocaleString()}</td>
+                    <td><button class="delete-customer" data-id="${c.id}" style="background:#ef4444; padding:5px 12px; border-radius:20px;">Futa</button></td>
+                `;
+            });
+        }
+        document.querySelectorAll('.delete-customer').forEach(btn => {
+            btn.onclick = () => {
+                const id = parseInt(btn.dataset.id);
+                if (id === 1) { showToast('Huwezi kufuta mteja msingi', 'error'); return; }
+                if (confirm('Futa mteja?')) {
+                    customers = customers.filter(c => c.id !== id);
+                    saveCustomers();
+                    refreshAll();
+                }
+            };
+        });
+    }
+
+    function renderAllSales() {
+        const tbody = document.querySelector('#allSalesTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            [...sales].reverse().forEach(s => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${s.id}</td>
+                    <td>${new Date(s.date).toLocaleDateString()}</td>
+                    <td>TSh ${(s.finalTotal || s.total || 0).toLocaleString()}</td>
+                `;
+            });
+        }
+    }
+
+    function updateDashboard() {
+        const today = getTodayStr();
+        let salesToday = 0, salesMonth = 0;
+        sales.forEach(s => {
+            if (s.date.slice(0, 10) === today) salesToday += s.finalTotal || s.total;
+            if (s.date.slice(0, 7) === new Date().toISOString().slice(0, 7)) salesMonth += s.finalTotal || s.total;
+        });
+        
+        let expensesToday = 0;
+        expenses.forEach(e => { if (e.date === today) expensesToday += e.amount; });
+        
+        const statsDiv = document.getElementById('dashboardStats');
+        if (statsDiv) {
+            statsDiv.innerHTML = `
+                <div class="stat-card"><h3><i class="fas fa-chart-line"></i> Mauzo Leo</h3><div class="stat-number">TSh ${salesToday.toLocaleString()}</div></div>
+                <div class="stat-card"><h3><i class="fas fa-receipt"></i> Matumizi Leo</h3><div class="stat-number">TSh ${expensesToday.toLocaleString()}</div></div>
+                <div class="stat-card"><h3><i class="fas fa-coins"></i> Faida Leo</h3><div class="stat-number">TSh ${(salesToday - expensesToday).toLocaleString()}</div></div>
+                <div class="stat-card"><h3><i class="fas fa-chart-line"></i> Mauzo Mwezi</h3><div class="stat-number">TSh ${salesMonth.toLocaleString()}</div></div>
+            `;
+        }
+        
+        const recentTbody = document.querySelector('#recentSalesTable tbody');
+        if (recentTbody) {
+            recentTbody.innerHTML = '';
+            [...sales].reverse().slice(0, 5).forEach(s => {
+                const row = recentTbody.insertRow();
+                row.innerHTML = `<td>${new Date(s.date).toLocaleDateString()}</td><td>TSh ${(s.finalTotal || s.total || 0).toLocaleString()}</td>`;
+            });
+        }
+    }
+
+    function renderCart() {
+        const cartDiv = document.getElementById('cartItemsList');
+        if (!cartDiv) return;
+        
+        if (currentCart.length === 0) {
+            cartDiv.innerHTML = '<p style="text-align:center; color:#94a3b8;"><i class="fas fa-shopping-basket"></i> Bili ni tupu</p>';
+            document.getElementById('cartTotal').innerHTML = 'Jumla: TSh 0';
+            return;
+        }
+        
+        let html = '', total = 0;
+        currentCart.forEach((item, idx) => {
+            const subtotal = item.price * item.quantity;
+            total += subtotal;
+            html += `<div class="cart-item">
+                        <div><strong>${item.name}</strong> x ${item.quantity} = TSh ${subtotal.toLocaleString()}</div>
+                        <button class="remove-item" data-index="${idx}" style="background:#ef4444; padding:4px 12px; border-radius:20px;">✖</button>
+                    </div>`;
+        });
+        
+        const discount = parseFloat(document.getElementById('discountPercent')?.value) || 0;
+        const discountAmount = (total * discount) / 100;
+        const finalTotal = total - discountAmount;
+        
+        cartDiv.innerHTML = html;
+        document.getElementById('cartTotal').innerHTML = `
+            <div>Jumla: TSh ${total.toLocaleString()}</div>
+            <div style="font-size:0.9rem;">Punguzo (${discount}%): -TSh ${discountAmount.toLocaleString()}</div>
+            <div style="font-size:1.2rem;">Kiasi cha Malipo: TSh ${finalTotal.toLocaleString()}</div>
+        `;
+        
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.onclick = () => {
+                currentCart.splice(parseInt(btn.dataset.index), 1);
+                renderCart();
+            };
+        });
+    }
+
+    function addToCart(productId, qty, customName = null, customPrice = null) {
+        let product;
+        if (customName && customPrice) {
+            product = { id: Date.now(), name: customName, price: customPrice, stock: 0 };
+            products.push(product);
+            saveProducts();
+            updateProductSelect();
+        } else {
+            product = products.find(p => p.id == productId);
+            if (!product) return;
+            if (product.stock < qty) {
+                showToast(`Stock haitoshi! ${product.name} imesalia ${product.stock}`, 'error');
+                return;
+            }
+        }
+        
+        const existing = currentCart.find(i => i.productId === product.id);
+        if (existing) existing.quantity += qty;
+        else currentCart.push({ productId: product.id, name: product.name, price: product.price, quantity: qty });
+        renderCart();
+        showToast(`${product.name} imeongezwa`);
+    }
+
+    function completeSale() {
+        if (currentCart.length === 0) { showToast("Hakuna bidhaa kwenye bili", "error"); return; }
+        
+        let totalAmount = 0;
+        const saleItems = currentCart.map(item => {
+            const subtotal = item.price * item.quantity;
+            totalAmount += subtotal;
+            return { name: item.name, price: item.price, qty: item.quantity, productId: item.productId };
+        });
+        
+        const discount = parseFloat(document.getElementById('discountPercent')?.value) || 0;
+        const discountAmount = (totalAmount * discount) / 100;
+        const finalTotal = totalAmount - discountAmount;
+        
+        const newSale = {
+            id: Date.now(),
+            date: new Date().toISOString(),
+            items: saleItems,
+            total: totalAmount,
+            discount: discount,
+            discountAmount: discountAmount,
+            finalTotal: finalTotal
+        };
+        sales.push(newSale);
+        saveSales();
+        
+        for (const item of currentCart) {
+            const product = products.find(p => p.id === item.productId);
+            if (product) product.stock -= item.quantity;
+        }
+        saveProducts();
+        
+        currentCart = [];
+        renderCart();
+        document.getElementById('discountPercent').value = 0;
+        refreshAll();
+        showToast(`Mauzo ya TSh ${finalTotal.toLocaleString()} yamehifadhiwa!`);
+        
+        if (confirm('Je, ungependa kuchapisha receipt?')) printReceipt(newSale);
+    }
+
+    function printReceipt(sale) {
+        const win = window.open('', '_blank', 'width=400,height=600');
+        win.document.write(`
+            <html><head><title>Receipt</title>
+            <style>body{font-family:monospace;padding:20px;text-align:center;}hr{margin:10px 0;}table{width:100%;}</style>
+            </head><body>
+                <h3>Smart Stationary POS</h3>
+                <p>${new Date().toLocaleString()}</p>
+                <p>Receipt #${sale.id}</p><hr>
+                <table><th>Bidhaa</th><th>Qty</th><th>Bei</th><th>Jumla</th>
+                ${sale.items.map(i => `<tr><td>${i.name}</td><td>${i.qty}</td><td>TSh ${i.price.toLocaleString()}</td><td>TSh ${(i.price * i.qty).toLocaleString()}</td></tr>`).join('')}
+                </table><hr>
+                <p>Jumla: TSh ${sale.total.toLocaleString()}</p>
+                ${sale.discount > 0 ? `<p>Punguzo (${sale.discount}%): -TSh ${sale.discountAmount.toLocaleString()}</p>` : ''}
+                <h3>Kiasi cha Malipo: TSh ${sale.finalTotal.toLocaleString()}</h3><hr>
+                <p>Asante kwa kununua!</p>
+            </body></html>
+        `);
+        win.document.close();
+        win.print();
+    }
+
+    function addExpense() {
+        const desc = document.getElementById('expenseDesc').value.trim();
+        const amount = parseFloat(document.getElementById('expenseAmount').value);
+        let date = document.getElementById('expenseDate').value;
+        if (!desc || isNaN(amount) || amount <= 0) { showToast("Jaza maelezo na kiasi", "error"); return; }
+        if (!date) date = getTodayStr();
+        expenses.push({ id: Date.now(), date, description: desc, amount });
+        saveExpenses();
+        document.getElementById('expenseDesc').value = '';
+        document.getElementById('expenseAmount').value = '';
+        document.getElementById('expenseDate').value = '';
+        refreshAll();
+        showToast("Matumizi yameongezwa");
+    }
+
+    function addProduct() {
+        const name = document.getElementById('newProductName').value.trim();
+        const price = parseFloat(document.getElementById('newProductPrice').value);
+        const stock = parseInt(document.getElementById('newProductStock').value) || 0;
+        if (!name || isNaN(price) || price <= 0) { showToast("Jaza jina na bei", "error"); return; }
+        const newId = Math.max(...products.map(p => p.id), 0) + 1;
+        products.push({ id: newId, name, price, stock });
+        saveProducts();
+        document.getElementById('newProductName').value = '';
+        document.getElementById('newProductPrice').value = '';
+        document.getElementById('newProductStock').value = '';
+        refreshAll();
+        showToast("Bidhaa imeongezwa");
+    }
+
+    function addCustomer() {
+        const name = document.getElementById('customerName').value.trim();
+        const phone = document.getElementById('customerPhone').value.trim();
+        if (!name) { showToast("Jaza jina la mteja", "error"); return; }
+        const newId = Math.max(...customers.map(c => c.id), 0) + 1;
+        customers.push({ id: newId, name, phone, totalPurchases: 0 });
+        saveCustomers();
+        document.getElementById('customerName').value = '';
+        document.getElementById('customerPhone').value = '';
+        refreshAll();
+        showToast("Mteja ameongezwa");
+    }
+
+    function exportSalesExcel() {
+        const wsData = [["ID", "Tarehe", "Jumla"]];
+        sales.forEach(s => wsData.push([s.id, s.date.slice(0,10), s.finalTotal || s.total]));
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Mauzo");
+        XLSX.writeFile(wb, `mauzo_${getTodayStr()}.xlsx`);
+        showToast("Excel imetengenezwa");
+    }
+
+    function exportExpensesExcel() {
+        const wsData = [["ID", "Tarehe", "Maelezo", "Kiasi"]];
+        expenses.forEach(e => wsData.push([e.id, e.date, e.description, e.amount]));
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Matumizi");
+        XLSX.writeFile(wb, `matumizi_${getTodayStr()}.xlsx`);
+        showToast("Excel imetengenezwa");
+    }
+
+    async function exportSalesPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("Ripoti ya Mauzo - MKOLOKOTI MFUMO", 14, 10);
+        doc.text(`Tarehe: ${new Date().toLocaleString()}`, 14, 20);
+        const data = sales.map(s => [s.date.slice(0,10), `TSh ${(s.finalTotal || s.total || 0).toLocaleString()}`]);
+        doc.autoTable({ head: [['Tarehe', 'Jumla']], body: data, startY: 30 });
+        doc.save(`ripoti_mauzo_${getTodayStr()}.pdf`);
+        showToast("PDF imetengenezwa");
+    }
+
+    async function exportExpensesPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("Ripoti ya Matumizi - MKOLOKOTI MFUMO", 14, 10);
+        const data = expenses.map(e => [e.date, e.description, `TSh ${e.amount.toLocaleString()}`]);
+        doc.autoTable({ head: [['Tarehe', 'Maelezo', 'Kiasi']], body: data, startY: 20 });
+        doc.save(`matumizi_${getTodayStr()}.pdf`);
+        showToast("PDF imetengenezwa");
+    }
+
+    function backupData() {
+        const data = { products, sales, expenses, customers };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup_${getTodayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup imefanikiwa");
+    }
+
+    async function restoreData(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.products) products = data.products;
+                if (data.sales) sales = data.sales;
+                if (data.expenses) expenses = data.expenses;
+                if (data.customers) customers = data.customers;
+                saveProducts(); saveSales(); saveExpenses(); saveCustomers();
+                refreshAll();
+                showToast("Restore imefanikiwa!");
+            } catch (err) { showToast("Faili si sahihi", "error"); }
+        };
+        reader.readAsText(file);
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active-panel'));
+        document.getElementById(`${tabId}Panel`).classList.add('active-panel');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+        if (tabId === 'reports') renderAllSales();
+        if (tabId === 'expenses') renderExpenses();
+        if (tabId === 'products') renderProducts();
+        if (tabId === 'customers') renderCustomers();
+        if (tabId === 'dashboard') updateDashboard();
+        if (tabId === 'settings') {
+            document.getElementById('currentUsername').textContent = adminUsername;
+            document.getElementById('loginDate').textContent = new Date().toLocaleString();
+        }
+    }
+
+    function refreshAll() {
+        updateProductSelect();
+        renderProducts();
+        renderExpenses();
+        renderCustomers();
+        renderAllSales();
+        updateDashboard();
+    }
+
+    function initApp() {
+        loadData();
+        refreshAll();
+        renderCart();
+    }
+
+    // LOGIN
+    document.addEventListener('DOMContentLoaded', function() {
+        const loginBtn = document.getElementById('doLoginBtn');
+        const usernameInput = document.getElementById('loginUsername');
+        const passwordInput = document.getElementById('loginPassword');
+        const errorDiv = document.getElementById('loginError');
+        const loginOverlay = document.getElementById('loginOverlay');
+        const mainApp = document.getElementById('mainApp');
+        
+        loadAdminCredentials();
+        
+        function handleLogin() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (username === adminUsername && password === adminPassword) {
+                loginOverlay.style.display = 'none';
+                mainApp.style.display = 'block';
+                initApp();
+                const loginDateSpan = document.getElementById('loginDate');
+                if (loginDateSpan) loginDateSpan.textContent = new Date().toLocaleString();
+            } else {
+                errorDiv.textContent = "Username au password si sahihi. Jaribu tena.";
+                usernameInput.value = '';
+                passwordInput.value = '';
+                usernameInput.focus();
+            }
+        }
+        
+        loginBtn.onclick = handleLogin;
+        usernameInput.onkeypress = (e) => { if (e.key === 'Enter') handleLogin(); };
+        passwordInput.onkeypress = (e) => { if (e.key === 'Enter') handleLogin(); };
+        usernameInput.focus();
+    });
+
+    document.getElementById('logoutBtn').onclick = () => {
+        document.getElementById('loginOverlay').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+        currentCart = [];
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+    };
+
+    // Modal event listeners
+    document.getElementById('saveEditBtn')?.addEventListener('click', saveEditedProduct);
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('editModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    };
+
+    document.getElementById('changeUsernameBtn')?.addEventListener('click', () => {
+        const newUsername = document.getElementById('newUsername').value.trim();
+        const confirmPassword = document.getElementById('confirmPasswordForUsername').value;
+        changeUsername(newUsername, confirmPassword);
+        document.getElementById('newUsername').value = '';
+        document.getElementById('confirmPasswordForUsername').value = '';
+    });
+
+    document.getElementById('changePasswordBtn')?.addEventListener('click', () => {
+        const currentPass = document.getElementById('currentPassword').value;
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmNewPassword').value;
+        changePassword(currentPass, newPass, confirmPass);
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmNewPassword').value = '';
+    });
+
+    window.onload = function() {
+        document.getElementById('addToCartBtn').onclick = () => {
+            const select = document.getElementById('productSelect');
+            if (select && select.value) {
+                addToCart(parseInt(select.value), parseInt(document.getElementById('productQty').value) || 1);
+            }
+        };
+        document.getElementById('quickAddProductBtn').onclick = () => {
+            const name = document.getElementById('customProductName').value.trim();
+            const price = parseFloat(document.getElementById('customProductPrice').value);
+            if (!name || isNaN(price) || price <= 0) { showToast("Jaza jina na bei", "error"); return; }
+            addToCart(null, 1, name, price);
+            document.getElementById('customProductName').value = '';
+            document.getElementById('customProductPrice').value = '';
+        };
+        document.getElementById('completeSaleBtn').onclick = completeSale;
+        document.getElementById('clearCartBtn').onclick = () => { currentCart = []; renderCart(); };
+        document.getElementById('addExpenseBtn').onclick = addExpense;
+        document.getElementById('addProductBtn').onclick = addProduct;
+        document.getElementById('addCustomerBtn').onclick = addCustomer;
+        document.getElementById('exportSalesExcelBtn').onclick = exportSalesExcel;
+        document.getElementById('exportSalesPDFBtn').onclick = exportSalesPDF;
+        document.getElementById('exportExpensesExcelBtn').onclick = exportExpensesExcel;
+        document.getElementById('exportExpensesPDFBtn').onclick = exportExpensesPDF;
+        document.getElementById('backupDataBtn').onclick = backupData;
+        document.getElementById('restoreDataBtn').onclick = () => document.getElementById('restoreFile').click();
+        document.getElementById('restoreFile').onchange = (e) => { if (e.target.files[0]) restoreData(e.target.files[0]); e.target.value = ''; };
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => switchTab(btn.getAttribute('data-tab'));
+        });
+        
+        let isDark = true;
+        document.getElementById('themeToggle').onclick = () => {
+            isDark = !isDark;
+            if (isDark) {
+                document.body.style.background = "linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)";
+            } else {
+                document.body.style.background = "linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%)";
+            }
+        };
+    };
+</script>
+</body>
+</html>
